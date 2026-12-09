@@ -1879,6 +1879,7 @@ useActivitySource({ section: "WORK", module: "QA", page: "EditTestScope" });
       const payload = {
         ...formData,
         name: formData.name.trim(),
+        project_id: resolvedProjectId || formData.project_id || undefined,
         start_date: formData.start_date ? dayjs(formData.start_date).format('YYYY-MM-DD') : null,
         end_date: formData.end_date ? dayjs(formData.end_date).format('YYYY-MM-DD') : null,
       };
@@ -1920,6 +1921,7 @@ useActivitySource({ section: "WORK", module: "QA", page: "EditTestScope" });
       const payload = {
         ...formData,
         name: formData.name.trim(),
+        project_id: resolvedProjectId || formData.project_id || undefined,
         status: 'In Review',
         details: {
           ...(formData.details || {}),

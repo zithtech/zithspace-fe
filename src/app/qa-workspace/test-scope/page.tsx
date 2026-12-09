@@ -278,6 +278,7 @@ function TestScopeContent() {
       // So `res` is already { totalScopes, approved, inReview, ... }
       const res: any = await axios.get("/api/v2/qa/test-scopes/stats", {
         params: {
+          project_id: selectedProjectId || undefined,
           product: projectFilter || undefined,
           qa_owner: ownerFilter.length > 0 ? ownerFilter.join(',') : undefined
         },
@@ -309,9 +310,13 @@ function TestScopeContent() {
           priority: priorityFilter.length > 0 ? priorityFilter.join(',') : undefined,
           qa_owner: ownerFilter.length > 0 ? ownerFilter.join(',') : undefined,
           timeline: timelineFilter.length > 0 ? timelineFilter.join(',') : undefined,
+          ...(selectedProjectId ? { project_id: selectedProjectId } : {}),
           ...(projectFilter ? { product: projectFilter } : {}),
-          // Pass the user's accessible project names so the backend restricts visibility
-          ...(userProjects.length > 0 ? { allowed_products: userProjects.map(p => p.label).join(',') } : {}),
+          // Pass the user's accessible project IDs & names so the backend restricts visibility
+          ...(userProjects.length > 0 ? {
+            allowed_project_ids: userProjects.map(p => p.value).join(','),
+            allowed_products: userProjects.map(p => p.label).join(','),
+          } : {}),
           sortBy: sortKey === 'endDate' ? 'endDate' : sortKey === 'name' ? 'name' : 'created_at',
           sortOrder: 'desc',
         }
@@ -390,7 +395,10 @@ function TestScopeContent() {
   const fetchOwnerCounts = async () => {
     try {
       const res: any = await axios.get("/api/v2/qa/test-scopes/stats", {
-        params: { product: projectFilter || undefined }
+        params: {
+          project_id: selectedProjectId || undefined,
+          product: projectFilter || undefined,
+        }
       });
       if (res && res.totalScopes !== undefined) {
         setOwnerCounts({

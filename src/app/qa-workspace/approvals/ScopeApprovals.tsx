@@ -122,6 +122,7 @@ export default function ScopeApprovals({ onOpenSidebar }: { onOpenSidebar: () =>
   const fetchScopes = async () => {
     try {
       setLoading(true);
+      const selectedProj = projectFilter ? userProjects.find((p) => p.label === projectFilter) : undefined;
       // apiClient (raw axios) so the pagination envelope survives
       const res: any = await apiClient.get("/api/v2/qa/test-scopes", {
         params: {
@@ -130,8 +131,12 @@ export default function ScopeApprovals({ onOpenSidebar }: { onOpenSidebar: () =>
           limit: pageSize,
           search: debouncedSearch || undefined,
           status: statusFilter || undefined,
+          ...(selectedProj?.value ? { project_id: selectedProj.value } : {}),
           ...(projectFilter ? { product: projectFilter } : {}),
-          ...(userProjects.length > 0 ? { allowed_products: userProjects.map(p => p.label).join(",") } : {}),
+          ...(userProjects.length > 0 ? {
+            allowed_project_ids: userProjects.map(p => p.value).join(","),
+            allowed_products: userProjects.map(p => p.label).join(","),
+          } : {}),
           sortBy: "created_at",
           sortOrder: "desc",
           isApproval: "true",

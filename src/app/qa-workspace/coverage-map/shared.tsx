@@ -249,7 +249,8 @@ export function useCoverageData(
           ? apiClient.get("/api/v2/qa/test-scopes", {
               params: {
                 pageSize: 1000,
-                ...(project ? { product: project.label } : {}),
+                ...(project ? { project_id: project.value, product: project.label } : {}),
+                ...(allIds ? { allowed_project_ids: allIds } : {}),
                 ...(allLabels ? { allowed_products: allLabels } : {}),
               },
             }).catch(() => null)
